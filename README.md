@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Wispworks-AI/.github/main/assets/banner.png" alt="Wispworks: your own brand of magic" width="100%" />
+</p>
+
 # Your Wispworks Brain
 
 A private memory for your business that your own AI can read and write. Tell Claude or Gemini
