@@ -1,0 +1,55 @@
+name: Update My Brain
+
+# Pulls the latest Wispworks Brain code into YOUR repository. Cloudflare then
+# redeploys your brain automatically. Your notes are never touched: they live
+# in your Cloudflare database, not in this repository.
+#
+# To run it: GitHub, your brain repository, Actions, "Update My Brain", Run workflow.
+# Uses this repository's own built-in permission. No keys needed.
+
+on:
+  workflow_dispatch:
+  # Uncomment to update automatically every Monday:
+  # schedule:
+  #   - cron: "0 14 * * 1"
+
+permissions:
+  contents: write
+
+env:
+  # The public Wispworks template this brain was deployed from.
+  TEMPLATE_REPO: Wispworks-AI/wispworks-brain
+  TEMPLATE_REF: main
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out my brain
+        uses: actions/checkout@v4
+
+      - name: Download the latest template
+        run: |
+          curl -fsSL "https://codeload.github.com/${TEMPLATE_REPO}/tar.gz/${TEMPLATE_REF}" -o template.tgz
+          mkdir template && tar -xzf template.tgz -C template --strip-components=1
+
+      - name: Copy the code (never your settings)
+        # Only code folders are replaced. wrangler.jsonc (your database settings)
+        # and .github/workflows (which this permission cannot change) are left alone.
+        run: |
+          rm -rf src scripts
+          cp -R template/src template/scripts .
+          cp template/package.json template/README.md .
+          rm -rf template template.tgz
+
+      - name: Save the update
+        run: |
+          if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
+            echo "Already up to date."
+            exit 0
+          fi
+          git config user.name "Wispworks Brain Updater"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Update brain to the latest Wispworks template"
+          git push

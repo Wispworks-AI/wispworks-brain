@@ -1,0 +1,18 @@
+{
+  // Wispworks Brain. The "Deploy to Cloudflare" button reads this file:
+  // it creates the D1 database below in YOUR Cloudflare account and asks
+  // for BRAIN_KEY (declared in .dev.vars.example) during deploy.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "my-brain",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "BRAIN_DB",
+      "database_name": "my-brain",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "observability": { "enabled": true }
+}
