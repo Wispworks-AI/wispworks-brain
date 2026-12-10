@@ -2,6 +2,7 @@
   "name": "wispworks-brain",
   "version": "0.1.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Your business brain: a private memory your own AI (Claude or Gemini) can read and write. Lives entirely in your own Cloudflare account.",
   "type": "module",
   "scripts": {

@@ -2,40 +2,30 @@
   <img src="https://raw.githubusercontent.com/Wispworks-AI/.github/main/assets/banner.png" alt="Wispworks: your own brand of magic" width="100%" />
 </p>
 
-# Your Wispworks Brain
+# Wispworks Brain
 
-A private memory for your business that your own AI can read and write. Tell Claude or Gemini
-something once, and every future chat knows it.
+This is the engine behind the **Wispworks Brain**: a private memory for your business that your own AI
+can read and write. Tell Claude or Gemini something once, and every future chat knows it. It lives
+entirely in your own accounts, and your notes never come to us.
 
-**It lives entirely in your own accounts.** This code sits in your GitHub. Your brain runs in your
-Cloudflare account, and your notes are stored in your Cloudflare database. Wispworks never sees them.
+**Want one?** Get yours, with guided setup, at **[wispworks.ai](https://wispworks.ai)**.
 
-## Set It Up
+The code is public so you can read every line of what runs in your account and see for yourself that
+your data stays yours. Using it requires a Wispworks purchase. See [LICENSE](LICENSE).
 
-The Wispworks setup page walks you through this step by step. In short:
+---
 
-1. Get your brain key from the setup page (it is made in your browser and never sent to us).
-2. Press the button below, sign in to GitHub and Cloudflare, and paste your brain key when asked.
+## Already Have a Brain?
 
-   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Wispworks-AI/wispworks-brain)
-
-3. Connect your AI using your brain's address:
-   `https://<your-brain>.<your-subdomain>.workers.dev/mcp/<your brain key>`
-   - **Claude** (paid plan): Settings, Connectors, Add custom connector, paste the address.
-   - **Gemini** (paid plan, US): Gemini web app, Settings, Connected Apps, add a custom app, paste the address.
-4. In your AI, say **"set up my brain"**. It will interview you and save your first notes.
-
-Keep your brain's address private: anyone with the full address can read and write your brain.
-
-## Your Brain's Pages
+### Your Brain's Pages
 
 Replace `<key>` with your brain key:
 
 - `/app/<key>` to see everything your brain knows
 - `/export/<key>` to download every note as plain files
-- `/health/<key>` to check that it is working (handy to share with support; it shows counts, never content)
+- `/health/<key>` to check that it is working (handy for support; it shows counts, never content)
 
-## What Your AI Can Do With It
+### What Your AI Can Do With It
 
 | Tool | What It Does |
 |---|---|
@@ -48,13 +38,18 @@ Replace `<key>` with your brain key:
 | `list_tags` | Keeps labels consistent |
 | `start_setup` | Runs the setup interview |
 
-## Updates
+### Updates
 
 In GitHub, open your brain repository, go to **Actions**, choose **Update My Brain**, and press
 **Run workflow**. It pulls the latest code into your repository and Cloudflare redeploys your brain.
 Your notes are not touched.
 
-## Keep These Out of Your Brain
+### Keep These Out of Your Brain
 
 Client personal details, financial account numbers, passwords, and keys. Your brain will refuse
 notes that look like they contain them unless you confirm.
+
+### Need Help?
+
+Reply to your Wispworks welcome email. We can't see inside your brain (that's the point), so a
+screenshot of your `/health/<key>` page helps.

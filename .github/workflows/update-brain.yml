@@ -40,6 +40,7 @@ jobs:
           rm -rf src scripts
           cp -R template/src template/scripts .
           cp template/package.json template/README.md .
+          if [ -f template/LICENSE ]; then cp template/LICENSE .; fi
           rm -rf template template.tgz
 
       - name: Save the update

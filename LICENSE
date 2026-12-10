@@ -1,0 +1,37 @@
+Wispworks Brain Source-Available License 1.0
+
+Copyright (c) 2026 Wispworks. All rights reserved except as granted below.
+
+This repository contains the software behind the Wispworks Brain (the "Software"). The source is
+published so that anyone can read it and verify exactly what runs in a brain owner's own accounts.
+Being able to read the Software does not grant a right to use it, except as stated here.
+
+1. Purchasers. If you bought a Wispworks Brain from Wispworks (wispworks.ai), you may deploy the
+   Software into accounts you own or control, run it, modify your own copy, and keep using it for
+   your own business or personal purposes, for as long as you like, including after any support
+   period ends. Each purchase covers one business.
+
+2. Reading and evaluation. Anyone may read, study, and privately test the Software to evaluate it or
+   to verify its privacy and security. You may not use it in production without a purchase.
+
+3. Restrictions. Unless Wispworks gives you written permission, you may not:
+   a. sell, sublicense, rent, or redistribute the Software or modified versions of it;
+   b. offer the Software, or a service built substantially on it, to others (for example, setting
+      up brains for clients or hosting brains for other people);
+   c. use the Software to build or promote a product or service that competes with Wispworks; or
+   d. remove or change this license or any Wispworks notices.
+
+4. Your data. Notes and other content you store with the Software belong to you. This license gives
+   Wispworks no rights to your data, and the Software does not send your data to Wispworks.
+
+5. Updates. Updates Wispworks publishes to this repository are covered by this same license.
+
+6. No warranty. The Software is provided "as is", without warranty of any kind, express or implied,
+   including warranties of merchantability, fitness for a particular purpose, and non-infringement.
+   To the fullest extent permitted by law, Wispworks is not liable for any claim, damages, or other
+   liability arising from the Software or its use.
+
+7. Termination. If you break these terms, your rights under this license end automatically. Section
+   4 survives termination.
+
+Questions or permission requests: https://wispworks.ai
