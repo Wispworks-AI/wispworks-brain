@@ -2,9 +2,9 @@
   <img src="https://raw.githubusercontent.com/Wispworks-AI/.github/main/assets/banner.png" alt="Wispworks: your own brand of magic" width="100%" />
 </p>
 
-# Wispworks Brain
+# Wispworks AI Brain
 
-This is the engine behind the **Wispworks Brain**: a private memory for your business that your own AI
+This is the engine behind the **Wispworks AI Brain**: a private memory for your business that your own AI
 can read and write. Tell Claude or Gemini something once, and every future chat knows it. It lives
 entirely in your own accounts, and your notes never come to us.
 
@@ -15,13 +15,13 @@ your data stays yours. Using it requires a Wispworks purchase. See [LICENSE](LIC
 
 ---
 
-## Already Have a Brain?
+## Already Have an AI Brain?
 
-### Your Brain's Pages
+### Your AI Brain's Pages
 
-Replace `<key>` with your brain key:
+Replace `<key>` with your AI Brain key:
 
-- `/app/<key>` to see everything your brain knows
+- `/app/<key>` to see everything your AI Brain knows
 - `/export/<key>` to download every note as plain files
 - `/health/<key>` to check that it is working (handy for support; it shows counts, never content)
 
@@ -36,21 +36,21 @@ Replace `<key>` with your brain key:
 | `delete_note` | Removes a note (its last version is kept) |
 | `note_history` | Shows earlier versions, so any change can be undone |
 | `list_tags` | Keeps labels consistent |
-| `backup_brain` | Say "back up my brain" for a one-click copy of every note (your brain reminds you monthly) |
+| `backup_brain` | Say "back up my AI Brain" for a one-click copy of every note (your AI Brain reminds you monthly) |
 | `start_setup` | Runs the setup interview |
 
 ### Updates
 
-In GitHub, open your brain repository, go to **Actions**, choose **Update My Brain**, and press
-**Run workflow**. It pulls the latest code into your repository and Cloudflare redeploys your brain.
+In GitHub, open your AI Brain repository, go to **Actions**, choose **Update My AI Brain**, and press
+**Run workflow**. It pulls the latest code into your repository and Cloudflare redeploys your AI Brain.
 Your notes are not touched.
 
-### Keep These Out of Your Brain
+### Keep These Out of Your AI Brain
 
-Client personal details, financial account numbers, passwords, and keys. Your brain will refuse
+Client personal details, financial account numbers, passwords, and keys. Your AI Brain will refuse
 notes that look like they contain them unless you confirm.
 
 ### Need Help?
 
-Reply to your Wispworks welcome email. We can't see inside your brain (that's the point), so a
+Reply to your Wispworks welcome email. We can't see inside your AI Brain (that's the point), so a
 screenshot of your `/health/<key>` page helps.

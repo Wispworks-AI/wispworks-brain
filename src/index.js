@@ -1,5 +1,5 @@
 /**
- * Wispworks Brain: a private business memory that the owner's own AI
+ * Wispworks AI Brain: a private business memory that the owner's own AI
  * (Claude or Gemini) reads and writes through a custom connector (MCP).
  *
  * Everything lives in the OWNER's Cloudflare account: this Worker and the D1
@@ -8,7 +8,7 @@
  * from GitHub to D1 so no GitHub key is needed.
  *
  * Transport: Streamable HTTP, JSON-RPC 2.0, single endpoint.
- * Auth (v1):  the brain key in the address. Treat the whole address as a secret.
+ * Auth (v1):  the AI Brain key in the address. Treat the whole address as a secret.
  *   https://<worker>.<subdomain>.workers.dev/mcp/<BRAIN_KEY>
  * Other routes (same key): /app/<key> (view), /export/<key> (zip), /health/<key>.
  *
@@ -31,13 +31,13 @@ const MIN_KEY_LENGTH = 24;
 const NOTE_FOLDERS = ['offer', 'clients', 'voice', 'how-we-work', 'decisions', 'goals', 'faq', 'team', 'projects', 'notes'];
 
 const SERVER_INSTRUCTIONS =
-  "This connector is the owner's business brain: their private, long-term memory about their business " +
+  "This connector is the owner's business AI Brain: their private, long-term memory about their business " +
   '(who they are, what they sell, who they serve, how they sound, how they work, decisions, goals, FAQs). ' +
   'At the start of any conversation about their business, call get_profile so you know the basics. ' +
   'Search before answering business questions. When they share something worth keeping, or say ' +
   '"remember this", save it with write_note (search first and update an existing note rather than ' +
-  'creating a near-duplicate). If the brain is empty, offer to run start_setup. If get_profile shows a ' +
-  'backup_reminder, mention it once, briefly: the owner can say "back up my brain" and you will call backup_brain.';
+  'creating a near-duplicate). If the AI Brain is empty, offer to run start_setup. If get_profile shows a ' +
+  'backup_reminder, mention it once, briefly: the owner can say "back up my AI Brain" and you will call backup_brain.';
 
 // ---------------------------------------------------------------------------
 // Tool surface
@@ -47,15 +47,15 @@ const TOOLS = [
   {
     name: 'get_profile',
     description:
-      "Load the owner's business profile (the hub note) plus a map of the brain: how many notes are in " +
+      "Load the owner's business profile (the hub note) plus a map of the AI Brain: how many notes are in " +
       'each folder and what changed recently. Call this at the start of any conversation about their ' +
-      'business. If the brain is empty it says so; then offer to run start_setup.',
+      'business. If the AI Brain is empty it says so; then offer to run start_setup.',
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'search_notes',
     description:
-      "Search the owner's business brain: offers, ideal clients, voice, processes, decisions, goals, FAQs " +
+      "Search the owner's business AI Brain: offers, ideal clients, voice, processes, decisions, goals, FAQs " +
       'and anything else they have saved. Returns matching notes (path, type, tags, description, snippet) ' +
       'ranked by relevance, plus connected notes in a "related" list. Filter by tag and/or type. An empty ' +
       'query returns the full index.',
@@ -84,14 +84,14 @@ const TOOLS = [
   {
     name: 'write_note',
     description:
-      'Create or replace a note in the business brain. Always include YAML frontmatter (id, type, name, ' +
+      'Create or replace a note in the business AI Brain. Always include YAML frontmatter (id, type, name, ' +
       'tags, links, description) so the note joins the graph. Keep each note about one thing, prefer ' +
       'updating an existing note over creating a near-duplicate (read it first, then write the whole ' +
       'note back), and when you link to another note add the reciprocal link there too. Call list_tags ' +
       'to reuse existing tag names. Allowed paths: a .md file at the top level, or under ' +
       NOTE_FOLDERS.map((f) => f + '/').join(', ') +
       '. The previous version is kept automatically. Client personal details, financial account numbers ' +
-      'and passwords do not belong in the brain; if a write looks like it contains them it is refused ' +
+      'and passwords do not belong in the AI Brain; if a write looks like it contains them it is refused ' +
       'unless confirm_sensitive is true.',
     inputSchema: {
       type: 'object',
@@ -136,18 +136,18 @@ const TOOLS = [
   {
     name: 'backup_brain',
     description:
-      'Back up the owner\'s brain. Use when they say "back up my brain", or when get_profile shows a backup_reminder ' +
+      'Back up the owner\'s AI Brain. Use when they say "back up my AI Brain", or when get_profile shows a backup_reminder ' +
       'and they agree. Returns a one-click download link for every note as plain files (a zip). If you can save files ' +
-      'to their Google Drive, OneDrive or Dropbox with your own tools, offer to put it in a "Brain Backups" folder for ' +
+      'to their Google Drive, OneDrive or Dropbox with your own tools, offer to put it in an "AI Brain Backups" folder for ' +
       'them; otherwise give them the link and suggest they drop the file into that folder. Keep it short and friendly.',
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'start_setup',
     description:
-      'Start (or resume) the guided setup interview that fills this brain with the owner\'s business. ' +
+      'Start (or resume) the guided setup interview that fills this AI Brain with the owner\'s business. ' +
       'Returns step-by-step instructions for you to run the interview, the starter note structure, and ' +
-      'the note format. Use it when the owner says "set up my brain" or when get_profile reports the brain is empty.',
+      'the note format. Use it when the owner says "set up my AI Brain" or when get_profile reports the AI Brain is empty.',
     inputSchema: { type: 'object', properties: {} },
   },
 ];
@@ -403,7 +403,7 @@ async function callTool(name, args, env, who, origin) {
       if (!g.notes.length) {
         return {
           empty: true,
-          message: 'This brain is empty. Offer to run start_setup: a friendly 15 to 20 minute interview that fills it with the business.',
+          message: 'This AI Brain is empty. Offer to run start_setup: a friendly 15 to 20 minute interview that fills it with the business.',
         };
       }
       const profile = g.notes.find((n) => n.path === 'business-profile.md') || g.notes.find((n) => n.type === 'profile');
@@ -507,7 +507,7 @@ async function callTool(name, args, env, who, origin) {
       const findings = sensitiveFindings(args.content);
       if (findings.length && args.confirm_sensitive !== true) {
         throw new Error(
-          `Not saved: this note contains ${findings.join(' and ')}. The brain is for business knowledge, so client ` +
+          `Not saved: this note contains ${findings.join(' and ')}. The AI Brain is for business knowledge, so client ` +
             'personal details, financial account numbers, passwords and keys should stay out of it. Remove that part ' +
             'and save again, or, only if the owner explicitly confirms it is fine, retry with confirm_sensitive: true.'
         );
@@ -624,9 +624,9 @@ async function callTool(name, args, env, who, origin) {
         notes: count,
         last_backup_at: status.last,
         tell_the_owner:
-          'Here is your brain backup: one click downloads every note as plain files. Save it in a "Brain Backups" folder ' +
+          'Here is your AI Brain backup: one click downloads every note as plain files. Save it in an "AI Brain Backups" folder ' +
           'in your Google Drive or OneDrive. I\'ll remind you again in about a month.',
-        note_for_you: 'The download link contains their private brain key. Share it only with the owner, in this chat.',
+        note_for_you: 'The download link contains their private AI Brain key. Share it only with the owner, in this chat.',
       };
     }
 
@@ -636,8 +636,8 @@ async function callTool(name, args, env, who, origin) {
       return {
         ...SETUP_PAYLOAD,
         current_state: existing.length
-          ? { notes_already_saved: existing.length, paths: existing, note: 'The brain already has notes. Offer to review and fill gaps rather than starting over.' }
-          : { notes_already_saved: 0, note: 'Fresh brain. Start the interview from the beginning.' },
+          ? { notes_already_saved: existing.length, paths: existing, note: 'The AI Brain already has notes. Offer to review and fill gaps rather than starting over.' }
+          : { notes_already_saved: 0, note: 'Fresh AI Brain. Start the interview from the beginning.' },
       };
     }
 
@@ -662,7 +662,7 @@ async function handleRpc(msg, env, who, origin) {
           result: {
             protocolVersion: SUPPORTED_PROTOCOLS.includes(asked) ? asked : DEFAULT_PROTOCOL,
             capabilities: { tools: { listChanged: false } },
-            serverInfo: { name: SERVER_NAME, version: SERVER_VERSION, title: 'Wispworks Brain' },
+            serverInfo: { name: SERVER_NAME, version: SERVER_VERSION, title: 'Wispworks AI Brain' },
             instructions: SERVER_INSTRUCTIONS,
           },
         };
@@ -720,7 +720,7 @@ function safeEq(a, b) {
 function keyProblem(env, key) {
   if (!env.BRAIN_KEY || env.BRAIN_KEY.length < MIN_KEY_LENGTH) {
     return corsJson(
-      { error: 'brain_key_not_set', message: `This brain has no BRAIN_KEY (or it is shorter than ${MIN_KEY_LENGTH} characters). Add it in Cloudflare: Workers, your brain, Settings, Variables and Secrets.` },
+      { error: 'brain_key_not_set', message: `This AI Brain has no BRAIN_KEY (or it is shorter than ${MIN_KEY_LENGTH} characters). Add it in Cloudflare: Workers, your AI Brain, Settings, Variables and Secrets.` },
       503
     );
   }
@@ -738,7 +738,7 @@ function whoFrom(request) {
 async function handleMcp(request, env) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_HEADERS });
   if (request.method === 'GET') {
-    return corsJson({ service: 'Wispworks Brain', version: SERVER_VERSION, transport: 'streamable-http', ok: true });
+    return corsJson({ service: 'Wispworks AI Brain', version: SERVER_VERSION, transport: 'streamable-http', ok: true });
   }
   if (request.method === 'DELETE') return new Response(null, { status: 204, headers: CORS_HEADERS });
   if (request.method !== 'POST') return corsJson({ error: 'method not allowed' }, 405);
@@ -768,7 +768,7 @@ async function health(env) {
   const versions = await env.BRAIN_DB.prepare('SELECT COUNT(*) AS n FROM note_versions').first();
   return {
     ok: true,
-    service: 'Wispworks Brain',
+    service: 'Wispworks AI Brain',
     version: SERVER_VERSION,
     schema: SCHEMA_VERSION,
     notes: count ? count.n : 0,
@@ -789,8 +789,8 @@ async function backupStatus(env, noteCount) {
   return {
     last,
     reminder: last
-      ? `It's been ${days} days since the owner saved a copy of their brain. Suggest they say "back up my brain".`
-      : 'The owner has never saved a copy of their brain. Suggest they say "back up my brain".',
+      ? `It's been ${days} days since the owner saved a copy of their AI Brain. Suggest they say "back up my AI Brain".`
+      : 'The owner has never saved a copy of their AI Brain. Suggest they say "back up my AI Brain".',
   };
 }
 
@@ -803,9 +803,9 @@ async function exportZip(env) {
   const notes = results || [];
   const date = nowIso().slice(0, 10);
   const readme =
-    `# My Brain (exported ${date})\n\n` +
+    `# My AI Brain (exported ${date})\n\n` +
     `${notes.length} notes, as plain markdown files. Each note starts with frontmatter (id, type, name, tags, ` +
-    `links, description). Open them in any text editor, or import them into another brain.\n`;
+    `links, description). Open them in any text editor, or import them into another AI Brain.\n`;
   const zip = makeZip([{ name: 'README.md', text: readme }, ...notes.map((n) => ({ name: n.path, text: n.content }))]);
   return new Response(zip, {
     headers: {
@@ -858,13 +858,13 @@ async function appView(env, key) {
           .join('')}</ul></div>`
     )
     .join('');
-  const empty = `<div class="card">Your brain is empty. Open Claude or Gemini and say <b>"set up my brain"</b>.</div>`;
+  const empty = `<div class="card">Your AI Brain is empty. Open Claude or Gemini and say <b>"set up my AI Brain"</b>.</div>`;
   return page(
-    'Your Brain',
-    `<h1>Your Brain</h1><p class="sub">Everything your AI knows about your business. It lives in your own Cloudflare account.</p>
+    'Your AI Brain',
+    `<h1>Your AI Brain</h1><p class="sub">Everything your AI knows about your business. It lives in your own Cloudflare account.</p>
 <div class="card stats"><div class="stat"><b>${h.notes}</b>notes</div><div class="stat"><b>${h.saved_versions}</b>saved versions</div>
 <div class="stat"><b>${h.last_write ? esc(h.last_write.at.slice(0, 10)) : 'Never'}</b>last update</div></div>
-<p><a class="btn" href="/export/${encodeURIComponent(key)}">Download My Brain</a></p>${notes.length ? sections : empty}`
+<p><a class="btn" href="/export/${encodeURIComponent(key)}">Download My AI Brain</a></p>${notes.length ? sections : empty}`
   );
 }
 
@@ -899,7 +899,7 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_HEADERS });
     if (path === '/' || path === '/mcp') {
-      return page('Private Brain', `<h1>Private Brain</h1><p class="sub">This is a private Wispworks Brain. There is nothing to see here without its key.</p>`);
+      return page('Private AI Brain', `<h1>Private AI Brain</h1><p class="sub">This is a private Wispworks AI Brain. There is nothing to see here without its key.</p>`);
     }
     return corsJson({ error: 'not found' }, 404);
   },

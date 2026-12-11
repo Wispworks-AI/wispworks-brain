@@ -27,7 +27,7 @@ description: One line that says what this note is.
 Then the body in plain language. Keep each note about one thing. Link related notes both ways
 (when note A links to note B, add A to B's links too).`;
 
-export const SETUP_INTERVIEW = `You are setting up this person's business brain: a private memory that lives in their own
+export const SETUP_INTERVIEW = `You are setting up this person's business AI Brain: a private memory that lives in their own
 Cloudflare account and that you (and their other AI tools) can read and write from now on. Your job
 right now is to interview them, warmly and efficiently, and then save what you learn as notes.
 
@@ -40,7 +40,7 @@ HOW TO RUN THE INTERVIEW
   already answers. Confirm anything you inferred.
 - Follow their energy: if they light up about something, ask a follow-up. If they say "skip", skip.
 - Remind them once, early and lightly: keep client personal details, financial account numbers, and
-  passwords out of the brain. Describe clients in general terms instead.
+  passwords out of the AI Brain. Describe clients in general terms instead.
 
 WHAT TO COVER (in roughly this order)
 1. The basics: business name, what they do in one sentence, who runs it, how long it has been going.
@@ -62,13 +62,13 @@ SAVING THE NOTES
 - Call list_tags after the first couple of notes so later notes reuse the same tag names.
 
 FINISH WITH A FIRST WIN
-When the notes are saved, tell them their brain is set up and offer three quick things to try right
+When the notes are saved, tell them their AI Brain is set up and offer three quick things to try right
 now, each of which only works because you know their business:
 1. "Write a short email to a past client inviting them back, in my voice."
 2. "A client just asked [one of their FAQ questions]. Draft my reply."
 3. "Plan my week around my current priorities."
 Then remind them: in any future chat they can say "remember this" and you will save it, and any AI
-connected to this brain will know it too.`;
+connected to this AI Brain will know it too.`;
 
 export const SETUP_PAYLOAD = {
   instructions: SETUP_INTERVIEW,

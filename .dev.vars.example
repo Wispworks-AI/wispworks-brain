@@ -1,5 +1,5 @@
-# Your brain key: a long random secret that goes in your brain's address.
+# Your AI Brain key: a long random secret that goes in your AI Brain's address.
 # The Wispworks setup page generates one for you in your browser. Paste it
-# here when Cloudflare asks during deploy. Anyone with your brain's full
-# address can read and write your brain, so keep it private.
+# here when Cloudflare asks during deploy. Anyone with your AI Brain's full
+# address can read and write your AI Brain, so keep it private.
 BRAIN_KEY=

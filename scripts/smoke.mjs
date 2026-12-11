@@ -117,7 +117,7 @@ const zipBuf = new Uint8Array(await zipRes.arrayBuffer());
 check('export is a zip', zipRes.ok && zipBuf[0] === 0x50 && zipBuf[1] === 0x4b, `${zipBuf.length} bytes`);
 
 const appRes = await fetch(`${base}/app/${encodeURIComponent(key)}`);
-check('app view renders', appRes.ok && /Your Brain/.test(await appRes.text()));
+check('app view renders', appRes.ok && /Your AI Brain/.test(await appRes.text()));
 
 const wrong = await fetch(`${base}/mcp/not-the-right-key-not-the-right-key`, { method: 'POST', body: '{}' });
 check('wrong key rejected', wrong.status === 401);

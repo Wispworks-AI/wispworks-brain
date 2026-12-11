@@ -1,10 +1,10 @@
-name: Update My Brain
+name: Update My AI Brain
 
-# Pulls the latest Wispworks Brain code into YOUR repository. Cloudflare then
-# redeploys your brain automatically. Your notes are never touched: they live
+# Pulls the latest Wispworks AI Brain code into YOUR repository. Cloudflare then
+# redeploys your AI Brain automatically. Your notes are never touched: they live
 # in your Cloudflare database, not in this repository.
 #
-# To run it: GitHub, your brain repository, Actions, "Update My Brain", Run workflow.
+# To run it: GitHub, your AI Brain repository, Actions, "Update My AI Brain", Run workflow.
 # Uses this repository's own built-in permission. No keys needed.
 
 on:
@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 env:
-  # The public Wispworks template this brain was deployed from.
+  # The public Wispworks template this AI Brain was deployed from.
   TEMPLATE_REPO: Wispworks-AI/wispworks-brain
   TEMPLATE_REF: main
 
@@ -25,7 +25,7 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out my brain
+      - name: Check out my AI Brain
         uses: actions/checkout@v4
 
       - name: Download the latest template
@@ -49,8 +49,8 @@ jobs:
             echo "Already up to date."
             exit 0
           fi
-          git config user.name "Wispworks Brain Updater"
+          git config user.name "Wispworks AI Brain Updater"
           git config user.email "actions@users.noreply.github.com"
           git add -A
-          git commit -m "Update brain to the latest Wispworks template"
+          git commit -m "Update AI Brain to the latest Wispworks template"
           git push
