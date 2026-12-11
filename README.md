@@ -36,6 +36,7 @@ Replace `<key>` with your brain key:
 | `delete_note` | Removes a note (its last version is kept) |
 | `note_history` | Shows earlier versions, so any change can be undone |
 | `list_tags` | Keeps labels consistent |
+| `backup_brain` | Say "back up my brain" for a one-click copy of every note (your brain reminds you monthly) |
 | `start_setup` | Runs the setup interview |
 
 ### Updates

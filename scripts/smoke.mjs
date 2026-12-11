@@ -41,7 +41,7 @@ check('initialize has instructions', !!(init.result && init.result.instructions)
 
 const list = await rpc('tools/list', {});
 const names = (list.result && list.result.tools || []).map((t) => t.name);
-check('tools/list has 8 tools', names.length === 8, names.join(','));
+check('tools/list has 9 tools', names.length === 9 && names.includes('backup_brain'), names.join(','));
 
 const setup = await tool('start_setup');
 check('start_setup returns interview', !setup.isError && setup.data && setup.data.instructions && setup.data.starter_structure.length >= 8);
@@ -67,6 +67,20 @@ check('search finds both notes', !s.isError && s.data.notes.filter((n) => n.path
 const r = await tool('read_note', { path: profilePath });
 check('read_note shows backlink from offer', !r.isError && r.data.backlinks.some((b) => b.path === offerPath));
 check('read_note records writer', r.data && r.data.updated_by === 'claude', r.data && r.data.updated_by);
+
+// backup reminders (needs 3+ notes)
+const notePath3 = `notes/smoke-third-${stamp}.md`;
+await tool('write_note', { path: notePath3, content: `---\nid: smoke-third-${stamp}\ntype: note\nname: Third\ntags: [smoke]\n---\nThird note.` });
+const p1 = await tool('get_profile');
+const freshBrain = !p1.data.last_backup_at;
+check('get_profile nudges a backup when none is recent', !freshBrain || /back up my brain/.test(p1.data.backup_reminder || ''), p1.data.backup_reminder || 'recent backup exists');
+const bk = await tool('backup_brain');
+check('backup_brain returns a download link', !bk.isError && /\/export\//.test(bk.data.download_link || ''), bk.data && bk.data.notes + ' notes');
+const zipRes0 = await fetch(bk.data.download_link);
+check('backup link downloads a zip', zipRes0.ok && (await zipRes0.arrayBuffer()).byteLength > 100);
+const p2 = await tool('get_profile');
+check('reminder clears after a backup', !p2.data.backup_reminder && !!p2.data.last_backup_at, p2.data.last_backup_at);
+await tool('delete_note', { path: notePath3 });
 
 const bad = await tool('write_note', { path: offerPath, content: `---\ntype: offer\n---\nCard 4111 1111 1111 1111` });
 check('sensitive content refused', bad.isError && /payment card/.test(bad.text || ''));

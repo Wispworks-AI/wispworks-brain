@@ -36,7 +36,8 @@ const SERVER_INSTRUCTIONS =
   'At the start of any conversation about their business, call get_profile so you know the basics. ' +
   'Search before answering business questions. When they share something worth keeping, or say ' +
   '"remember this", save it with write_note (search first and update an existing note rather than ' +
-  'creating a near-duplicate). If the brain is empty, offer to run start_setup.';
+  'creating a near-duplicate). If the brain is empty, offer to run start_setup. If get_profile shows a ' +
+  'backup_reminder, mention it once, briefly: the owner can say "back up my brain" and you will call backup_brain.';
 
 // ---------------------------------------------------------------------------
 // Tool surface
@@ -130,6 +131,15 @@ const TOOLS = [
     description:
       'List the tags already in use, with counts and the note types each appears on. Call before writing ' +
       'so you reuse existing tag names instead of inventing synonyms.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'backup_brain',
+    description:
+      'Back up the owner\'s brain. Use when they say "back up my brain", or when get_profile shows a backup_reminder ' +
+      'and they agree. Returns a one-click download link for every note as plain files (a zip). If you can save files ' +
+      'to their Google Drive, OneDrive or Dropbox with your own tools, offer to put it in a "Brain Backups" folder for ' +
+      'them; otherwise give them the link and suggest they drop the file into that folder. Keep it short and friendly.',
     inputSchema: { type: 'object', properties: {} },
   },
   {
@@ -363,9 +373,13 @@ function luhnOk(digits) {
 
 function sensitiveFindings(text) {
   const found = [];
-  for (const m of text.matchAll(/\b(?:\d[ -]?){13,19}\b/g)) {
+  // Card-shaped: 13 to 19 digits (spaces/dashes allowed), a real card-network prefix
+  // (Visa 4, Mastercard 51-55/22-27, Amex 34/37, Discover 6011/65), and a valid Luhn
+  // check. The prefix rule keeps timestamps, order numbers and IDs from tripping it.
+  const CARD_PREFIX = /^(4|5[1-5]|2[2-7]|3[47]|6011|65)/;
+  for (const m of text.matchAll(/(?<![\w-])(?:\d[ -]?){13,19}(?![\w-])/g)) {
     const digits = m[0].replace(/\D/g, '');
-    if (digits.length >= 13 && digits.length <= 19 && luhnOk(digits)) {
+    if (digits.length >= 13 && digits.length <= 19 && CARD_PREFIX.test(digits) && luhnOk(digits)) {
       found.push('what looks like a payment card number');
       break;
     }
@@ -381,7 +395,7 @@ function sensitiveFindings(text) {
 // Tools
 // ---------------------------------------------------------------------------
 
-async function callTool(name, args, env, who) {
+async function callTool(name, args, env, who, origin) {
   await ensureSchema(env);
   switch (name) {
     case 'get_profile': {
@@ -402,6 +416,7 @@ async function callTool(name, args, env, who) {
         .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)))
         .slice(0, 8)
         .map((n) => ({ path: n.path, name: n.name, updated_at: n.updated_at, updated_by: n.updated_by }));
+      const backup = await backupStatus(env, g.notes.length);
       return {
         profile: profile
           ? { path: profile.path, content: profile.content, links: [...(g.neighbors.get(profile.path) || [])].map(g.brief) }
@@ -410,6 +425,8 @@ async function callTool(name, args, env, who) {
         totalNotes: g.notes.length,
         folders,
         recent,
+        last_backup_at: backup.last,
+        backup_reminder: backup.reminder,
       };
     }
 
@@ -599,6 +616,20 @@ async function callTool(name, args, env, who) {
       return { totalTags: tags.length, totalNotes: g.notes.length, tags };
     }
 
+    case 'backup_brain': {
+      const { count } = (await env.BRAIN_DB.prepare('SELECT COUNT(*) AS count FROM notes').first()) || { count: 0 };
+      const status = await backupStatus(env, count);
+      return {
+        download_link: `${origin}/export/${encodeURIComponent(env.BRAIN_KEY)}`,
+        notes: count,
+        last_backup_at: status.last,
+        tell_the_owner:
+          'Here is your brain backup: one click downloads every note as plain files. Save it in a "Brain Backups" folder ' +
+          'in your Google Drive or OneDrive. I\'ll remind you again in about a month.',
+        note_for_you: 'The download link contains their private brain key. Share it only with the owner, in this chat.',
+      };
+    }
+
     case 'start_setup': {
       const { results } = await env.BRAIN_DB.prepare('SELECT path FROM notes ORDER BY path LIMIT 200').all();
       const existing = (results || []).map((r) => r.path);
@@ -619,7 +650,7 @@ async function callTool(name, args, env, who) {
 // JSON-RPC
 // ---------------------------------------------------------------------------
 
-async function handleRpc(msg, env, who) {
+async function handleRpc(msg, env, who, origin) {
   const { id, method, params } = msg || {};
   try {
     switch (method) {
@@ -642,7 +673,7 @@ async function handleRpc(msg, env, who) {
       case 'tools/list':
         return { jsonrpc: '2.0', id, result: { tools: TOOLS } };
       case 'tools/call': {
-        const result = await callTool(params && params.name, (params && params.arguments) || {}, env, who);
+        const result = await callTool(params && params.name, (params && params.arguments) || {}, env, who, origin);
         return { jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], isError: false } };
       }
       case 'ping':
@@ -719,11 +750,12 @@ async function handleMcp(request, env) {
     return corsJson({ jsonrpc: '2.0', error: { code: -32700, message: 'Parse error' } }, 400);
   }
   const who = whoFrom(request);
+  const origin = new URL(request.url).origin;
   if (Array.isArray(body)) {
-    const results = (await Promise.all(body.map((m) => handleRpc(m, env, who)))).filter((r) => r !== null);
+    const results = (await Promise.all(body.map((m) => handleRpc(m, env, who, origin)))).filter((r) => r !== null);
     return results.length ? corsJson(results) : new Response(null, { status: 202, headers: CORS_HEADERS });
   }
-  const result = await handleRpc(body, env, who);
+  const result = await handleRpc(body, env, who, origin);
   if (result === null) return new Response(null, { status: 202, headers: CORS_HEADERS });
   const extra = body.method === 'initialize' ? { 'Mcp-Session-Id': crypto.randomUUID() } : {};
   return corsJson(result, 200, extra);
@@ -746,8 +778,27 @@ async function health(env) {
   };
 }
 
+const BACKUP_EVERY_DAYS = 30;
+
+async function backupStatus(env, noteCount) {
+  const row = await env.BRAIN_DB.prepare(`SELECT value FROM meta WHERE key = 'last_backup_at'`).first();
+  const last = row ? row.value : null;
+  if (noteCount < 3) return { last, reminder: null }; // nothing worth backing up yet
+  const days = last ? Math.floor((Date.now() - Date.parse(last)) / 86400000) : null;
+  if (last && days < BACKUP_EVERY_DAYS) return { last, reminder: null };
+  return {
+    last,
+    reminder: last
+      ? `It's been ${days} days since the owner saved a copy of their brain. Suggest they say "back up my brain".`
+      : 'The owner has never saved a copy of their brain. Suggest they say "back up my brain".',
+  };
+}
+
 async function exportZip(env) {
   await ensureSchema(env);
+  await env.BRAIN_DB.prepare(`INSERT INTO meta (key, value) VALUES ('last_backup_at', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`)
+    .bind(nowIso())
+    .run();
   const { results } = await env.BRAIN_DB.prepare('SELECT path, content FROM notes ORDER BY path').all();
   const notes = results || [];
   const date = nowIso().slice(0, 10);
