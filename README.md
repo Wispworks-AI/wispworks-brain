@@ -47,8 +47,9 @@ Your notes are not touched.
 
 ### Keep These Out of Your AI Brain
 
-Client personal details, financial account numbers, passwords, and keys. Your AI Brain will refuse
-notes that look like they contain them unless you confirm.
+Sensitive details: card or bank numbers, Social Security numbers, passwords, and keys. Your AI Brain
+will refuse notes that look like they contain them unless you confirm. Notes about your clients are
+welcome.
 
 ### Need Help?
 

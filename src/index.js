@@ -90,9 +90,9 @@ const TOOLS = [
       'note back), and when you link to another note add the reciprocal link there too. Call list_tags ' +
       'to reuse existing tag names. Allowed paths: a .md file at the top level, or under ' +
       NOTE_FOLDERS.map((f) => f + '/').join(', ') +
-      '. The previous version is kept automatically. Client personal details, financial account numbers ' +
-      'and passwords do not belong in the AI Brain; if a write looks like it contains them it is refused ' +
-      'unless confirm_sensitive is true.',
+      '. The previous version is kept automatically. Notes about clients are welcome, but card or bank ' +
+      'numbers, Social Security numbers, passwords and keys do not belong in the AI Brain; if a write ' +
+      'looks like it contains them it is refused unless confirm_sensitive is true.',
     inputSchema: {
       type: 'object',
       properties: {
