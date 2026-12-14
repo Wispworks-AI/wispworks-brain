@@ -37,7 +37,8 @@ const SERVER_INSTRUCTIONS =
   'At the start of any conversation about their business, call get_profile so you know the basics. ' +
   'Search before answering business questions. When they share something worth keeping, or say ' +
   '"remember this", save it with write_note (search first and update an existing note rather than ' +
-  'creating a near-duplicate). If the AI Brain is empty, offer to run start_setup. If get_profile shows a ' +
+  'creating a near-duplicate). If the AI Brain is empty, offer to run start_setup. If the owner seems to be partway ' +
+  'through setup and you no longer have its instructions, call start_setup again and carry on. If get_profile shows a ' +
   'backup_reminder, mention it once, briefly: the owner can say "back up my AI Brain" and you will call backup_brain.';
 
 // ---------------------------------------------------------------------------
@@ -404,7 +405,7 @@ async function callTool(name, args, env, who, origin) {
       if (!g.notes.length) {
         return {
           empty: true,
-          message: 'This AI Brain is empty. Offer to run start_setup: a friendly 15 to 20 minute interview that fills it with the business.',
+          message: 'This AI Brain is empty. Offer to run start_setup: it learns what it can from the tools the owner has connected (with their permission), then asks only what is missing. If the owner is already partway through setup (for example they just said yes or answered a question) and you no longer have the setup instructions, call start_setup again and continue from where they are; never ask them what they are saying yes to.',
         };
       }
       const profile = g.notes.find((n) => n.path === 'business-profile.md') || g.notes.find((n) => n.type === 'profile');
