@@ -49,7 +49,7 @@ const SERVER_INSTRUCTIONS =
   'through setup and you no longer have its instructions, call start_setup again and carry on. If get_profile shows a ' +
   'backup_reminder, mention it once, briefly: the owner can say "back up my AI Brain" and you will call backup_brain. ' +
   'get_profile also returns scope. When it is business-and-personal, the AI Brain has a personal/ folder: ' + PERSONAL_RULE + ' ' +
-  'When scope is business (or decide-later) and the owner wants to add their personal side, confirm with them, set ' +
+  'When scope is business and the owner wants to add their personal world, confirm with them, set ' +
   '"scope: business-and-personal" in the frontmatter of business-profile.md, then save personal notes. Never store tax or ' +
   'government ID numbers, card or bank numbers, passwords or health details in any note, in any scope.';
 
@@ -235,12 +235,9 @@ async function getNoteRow(env, path) {
   return env.BRAIN_DB.prepare('SELECT path, content FROM notes WHERE path = ?').bind(path).first();
 }
 
-// business | business-and-personal | decide-later (no hub or no scope line = business).
+// business | business-and-personal (no hub, no scope line or anything else = business).
 function normalizeScope(raw) {
-  const v = String(raw || '').toLowerCase();
-  if (/personal/.test(v)) return 'business-and-personal';
-  if (/later|undecided/.test(v)) return 'decide-later';
-  return 'business';
+  return /personal/.test(String(raw || '').toLowerCase()) ? 'business-and-personal' : 'business';
 }
 async function brainScope(env) {
   const hub = await getNoteRow(env, HUB);
@@ -552,8 +549,8 @@ async function callTool(name, args, env, who, origin) {
         const scope = await brainScope(env);
         if (scope !== 'business-and-personal') {
           throw new Error(
-            'Not saved: this AI Brain is set to business only (scope: ' + scope + '). personal/ notes are for owners who chose ' +
-              '"Business and personal". Ask the owner: "Want your AI Brain to hold personal things too (schedule, travel, ' +
+            'Not saved: this AI Brain is set to business only. personal/ notes are for owners who chose ' +
+              '"Business and personal". Ask the owner: "Want your AI Brain to hold your personal world too (schedule, travel, ' +
               'important people, preferences)? 1. Yes, business and personal  2. No, keep it business only". If they choose 1, ' +
               'set "scope: business-and-personal" in the frontmatter of business-profile.md, then save this note again.'
           );

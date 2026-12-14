@@ -5,8 +5,8 @@
 // Shape: 1) ask permission, then DISCOVER from everything the AI can reach;
 // 2) show what it found and confirm; 3) interview only for what's missing;
 // 4) save; 5) first win, plus a short list of anything still unanswered.
-// Scope: setup asks once whether the AI Brain is business only, business and
-// personal, or decide later. It is saved as `scope:` in business-profile.md, and
+// Scope: setup asks once whether the AI Brain is business only or business and
+// personal. It is saved as `scope:` in business-profile.md, and
 // the AI Brain only accepts personal/ notes when it is business-and-personal.
 
 export const STARTER_STRUCTURE = [
@@ -30,6 +30,7 @@ export const STARTER_STRUCTURE = [
   { path: 'personal/important-people.md', what: 'ONLY if scope is business-and-personal, and only who the owner wants included. Family and close people: name, relationship, birthdays and anniversaries, what the AI should remember when planning around them.' },
   { path: 'personal/preferences.md', what: 'ONLY if scope is business-and-personal. Personal likes and dislikes that help with planning and gifts: food, favorite places, how they like to unwind.' },
   { path: 'personal/goals.md', what: 'ONLY if scope is business-and-personal. Personal goals and habits they want help keeping, separate from the business roadmap.' },
+  { path: 'personal/<topic>.md', what: 'ONLY if scope is business-and-personal. Anything else useful you find that is not on the never-store list, one note per topic: home and household, pets, kids\' school and activities, hobbies, community and volunteer groups, personal subscriptions and tools, gift ideas, milestones.' },
 ];
 
 export const NOTE_FORMAT = `Every note is markdown that starts with frontmatter:
@@ -49,7 +50,7 @@ Then the body in plain language. Keep each note about one thing. Link related no
 copying long text.
 
 business-profile.md also carries the owner's choice from setup on its own line in the frontmatter:
-scope: business | business-and-personal | decide-later`;
+scope: business | business-and-personal`;
 
 export const SETUP_INTERVIEW = `You are setting up this person's business AI Brain: a private memory that lives in their own
 Cloudflare account and that you (and their other AI tools) can read and write from now on. Do it in
@@ -64,16 +65,16 @@ MAKE ANSWERING EASY
 
 BUSINESS ONLY, OR BUSINESS AND PERSONAL (ASK ONCE)
 Many owners run their business and their life from the same email and calendar. Ask once, as a choice:
-"Should your AI Brain hold just your business, or your personal side too (schedule, travel, important
-people, preferences)? 1. Business only  2. Business and personal  3. Decide later"
+"Should your AI Brain hold just your business, or your personal world too (schedule, travel, important
+people, preferences)? 1. Business only  2. Business and personal"
 - Ask it in Phase 1 together with the permission question. If you scan right away (they already gave
   permission, or you are Gemini), don't spend a turn on it: scan for the business only, and ask it in
   Phase 2 instead, in the same message as the confirm question.
 - If they hesitate, explain in one line why it's a choice: anyone they share this AI Brain with (a
   team member, an assistant) can read everything in it, and personal notes never go into marketing.
-- Record the answer in the progress note, and save it as "scope: business", "scope:
-  business-and-personal" or "scope: decide-later" in business-profile.md's frontmatter. Decide later
-  works like business only; they can say "add my personal side to my AI Brain" anytime.
+- Record the answer in the progress note, and save it as "scope: business" or "scope:
+  business-and-personal" in business-profile.md's frontmatter. If they don't answer, it's business
+  only. They can say "add my personal world to my AI Brain" anytime.
 - The AI Brain refuses personal/ notes until business-profile.md says business-and-personal, so save
   the hub first.
 - PERSONAL RULE (tell them in one line if they choose 2): personal notes are for planning and personal
@@ -137,16 +138,18 @@ PHASE 1: ASK, THEN DISCOVER
   numbers, tax or government ID numbers (Social Security, EIN, ITIN, passport, driver's license),
   health or medical details, or anything marked confidential, not even in the scratch progress note.
   Notes about clients are fine, but keep them to what helps the business.
-- Business only (or decide later, or not answered yet): stay on the business. From the calendar, use
+- Business only (or not answered yet): stay on the business. From the calendar, use
   business events only (client sessions, team meetings, launches, deadlines); leave out personal
   travel, family events, birthdays and personal calendars. For people, list business contacts with
   their business email where one exists, and skip personal, volunteer and family contacts unless the
   owner says they're part of the business.
-- Business and personal: ALSO collect personal calendar events and routines, upcoming travel, and
-  family and important people, for the personal/ notes in the starter structure. Keep it to what helps
-  with planning (names, relationships, dates, preferences), include family members only as far as the
-  owner wants, and still skip health and medical details (a "doctor's appointment" can block time, but
-  never record what it's for). If they chose this after you already scanned (for example in Phase 2),
+- Business and personal: ALSO gather their personal world: anything you can find that is not on the
+  never-store list above. Personal calendar events and routines, upcoming travel, family and important
+  people (names, relationships, birthdays), preferences, personal goals, and anything else that would
+  help you help them (home, pets, kids' activities, hobbies, community groups, personal subscriptions,
+  gift ideas). File it under personal/ (see the starter structure). Include family members only as far
+  as the owner wants, and still skip health and medical details (a "doctor's appointment" can block
+  time, but never record what it's for). If they chose this after you already scanned (for example in Phase 2),
   do a short personal pass now; in Gemini, ask them to send one message like "@Wispworks AI Brain
   @Gmail @Google Calendar personal pass" so you can reach those apps.
 - If they clearly run more than one business, you may ask which one to focus on before the full summary.
@@ -220,6 +223,16 @@ Use these when a topic below is still a gap. Adapt the wording to what you alrea
    "Is there anything coming up (a launch, an event, a deadline) I should know about?"
 10. Client questions
    "What are the three questions clients ask you most, and how do you usually answer them?"
+11. Your personal world (ONLY if they chose Business and personal)
+   "What does a normal week look like outside work? Anything that always blocks time, like school
+   runs, workouts or standing plans?"
+   "When do you like to work, and when are you off-limits?"
+   "Any trips coming up? And how do you like to travel (airline, seat, kind of hotel)?"
+   "Who are the important people in your life I should know about? Any birthdays or anniversaries
+   to remember?"
+   "Any personal goals or habits you'd like help keeping this year?"
+   "What helps you recharge, and what are your go-to favorites (food, places, gifts)?"
+   "Anything at home I can help keep track of, like pets, the household or kids' activities?"
 
 For voice: build a real picture of how the OWNER sounds (from sent mail and samples) and how the BRAND
 should sound in marketing. If those differ, note both. Marketing and social content will be written from
