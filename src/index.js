@@ -52,8 +52,10 @@ const TOOLS = [
     name: 'get_profile',
     description:
       "Load the owner's business profile (the hub note) plus a map of the AI Brain: how many notes are in " +
-      'each folder and what changed recently. Call this at the start of any conversation about their ' +
-      'business. If the AI Brain is empty it says so; then offer to run start_setup.',
+      'each folder and what changed recently. Call this FIRST whenever the owner mentions the AI Brain or setup, ' +
+      'starts a conversation about their business, or replies to something you have no context for (for example ' +
+      'a bare "yes" or "1"): setup may be in progress and this returns where it left off. If the AI Brain is empty ' +
+      'it says so; then offer to run start_setup.',
     inputSchema: { type: 'object', properties: {} },
   },
   {
@@ -389,6 +391,7 @@ function sensitiveFindings(text) {
     }
   }
   if (/\b\d{3}-\d{2}-\d{4}\b/.test(text)) found.push('what looks like a Social Security number');
+  if (/\b(EIN|TIN|tax id|employer identification)\b[^\n]{0,20}\b\d{2}-?\d{7}\b/i.test(text) || /\b\d{2}-\d{7}\b/.test(text)) found.push('what looks like a tax ID (EIN)');
   if (/\b(password|passwd|passcode)\s*[:=]\s*\S+/i.test(text)) found.push('what looks like a password');
   if (/\b(sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|xox[abp]-[A-Za-z0-9-]{10,})/.test(text))
     found.push('what looks like an API key or token');
