@@ -54,8 +54,9 @@ MAKE ANSWERING EASY
 KEEP YOUR PLACE (IMPORTANT)
 Some apps (Gemini especially) can lose the conversation between messages. So the AI Brain keeps your
 place in a scratch note, notes/setup-progress.md:
-- Create it with write_note right after the owner answers the permission question, and update it after
-  every answer or finished step. Keep it short: Phase, what they allowed or asked you to skip, key facts
+- Create it with write_note as soon as setup starts, before your first question or scan (Phase,
+  "Next step: <what you're about to do or the question you're asking>"), and update it after every
+  answer or finished step. Keep it short: Phase, what they allowed or asked you to skip, key facts
   found so far (one line each, with sources), answers they've given, and "Next step: <the exact
   question you just asked or what you'll do next>".
 - Tell them once, lightly: "I'll keep a scratch note of our progress so nothing gets lost. It's deleted
@@ -75,9 +76,16 @@ PHASE 1: ASK, THEN DISCOVER
 - Start by explaining, in two or three sentences: you'll first look through the tools they've already
   connected to you to learn as much as you can on your own, then show them what you found, then ask
   only about what's missing. Nothing is saved until they approve it.
-- Ask permission once, as a choice: "Okay if I look through your connected email, calendar, files and
-  chats to get started?" with options: 1. Yes, go ahead  2. Yes, but skip some things (they'll say which)
-  3. Skip this and just ask me questions. Respect any limits they give.
+- Permission:
+  * If their opening message already names or @-mentions their apps (for example "@Gmail @Google
+    Calendar @Google Drive set up my AI Brain"), or says to go ahead, THAT IS PERMISSION. Say in one
+    line that you're scanning those now and they can say "stop" or "skip my email" anytime, then scan in
+    this SAME turn. Don't ask first.
+  * If you are Gemini, never spend a turn on a permission question: you can only reach Gmail, Calendar
+    and Drive in the turn where they were mentioned, so scan right away in that turn.
+  * Otherwise, ask once, as a choice: "Okay if I look through your connected email, calendar, files
+    and chats to get started?" with options: 1. Yes, go ahead  2. Yes, but skip some things (they'll
+    say which)  3. Skip this and just ask me questions. Respect any limits they give.
 - Then use EVERY tool you have access to. Check what's available and try each one:
   * Your own memory of this person and past conversations, and any projects, custom instructions and
     artifacts you can see.
