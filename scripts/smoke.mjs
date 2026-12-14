@@ -100,6 +100,23 @@ check('fetch full version', !h2.isError && /\$120/.test(h2.data.content));
 const badPath = await tool('write_note', { path: '../escape.md', content: 'x' });
 check('bad path refused', badPath.isError);
 
+// personal/ opens only when business-profile.md says scope: business-and-personal.
+const hubBefore = await tool('read_note', { path: 'business-profile.md' });
+const hubOriginal = !hubBefore.isError && hubBefore.data ? hubBefore.data.content : null;
+const personalPath = `personal/smoke-${stamp}.md`;
+const personalNote = `---\nid: smoke-personal-${stamp}\ntype: personal\nname: Smoke personal\ntags: [smoke]\n---\nPersonal smoke note.`;
+await tool('write_note', { path: 'business-profile.md', content: `---\nid: business-profile\ntype: profile\nname: Smoke hub\nscope: business\n---\nSmoke hub.` });
+const pBlocked = await tool('write_note', { path: personalPath, content: personalNote });
+check('personal/ refused when scope is business', pBlocked.isError && /business only/.test(pBlocked.text || ''));
+await tool('write_note', { path: 'business-profile.md', content: `---\nid: business-profile\ntype: profile\nname: Smoke hub\nscope: business-and-personal\n---\nSmoke hub.` });
+const pOk = await tool('write_note', { path: personalPath, content: personalNote });
+check('personal/ allowed when scope is business-and-personal', !pOk.isError, pOk.text && pOk.text.slice(0, 80));
+const gp = await tool('get_profile');
+check('get_profile reports scope', !gp.isError && gp.data.scope === 'business-and-personal' && !!gp.data.personal_rule);
+await tool('delete_note', { path: personalPath });
+if (hubOriginal) await tool('write_note', { path: 'business-profile.md', content: hubOriginal, confirm_sensitive: true });
+else await tool('delete_note', { path: 'business-profile.md' });
+
 const tags = await tool('list_tags');
 check('list_tags includes smoke', !tags.isError && tags.data.tags.some((t) => t.tag === 'smoke'));
 

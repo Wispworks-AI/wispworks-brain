@@ -30,7 +30,13 @@ const MAX_NOTES = 2000;
 const MIN_KEY_LENGTH = 24;
 // Setup keeps its place here so it survives apps that lose the conversation (for example Gemini).
 const SETUP_PROGRESS = 'notes/setup-progress.md';
-const NOTE_FOLDERS = ['offer', 'clients', 'team', 'voice', 'brand', 'marketing', 'how-we-work', 'decisions', 'goals', 'projects', 'faq', 'sources', 'notes'];
+const NOTE_FOLDERS = ['offer', 'clients', 'team', 'voice', 'brand', 'marketing', 'how-we-work', 'decisions', 'goals', 'projects', 'faq', 'sources', 'notes', 'personal'];
+// What the owner chose at setup, kept as `scope:` in business-profile.md's frontmatter.
+// personal/ notes can only be saved when it is business-and-personal.
+const HUB = 'business-profile.md';
+const PERSONAL_RULE =
+  'Notes under personal/ are for planning and personal help only (scheduling, travel, reminders, the owner\'s own goals). ' +
+  'NEVER use them in marketing, social posts, client-facing writing or anything for the team, unless the owner asks for that in the moment.';
 
 const SERVER_INSTRUCTIONS =
   "This connector is the owner's business AI Brain: their private, long-term memory about their business " +
@@ -41,7 +47,11 @@ const SERVER_INSTRUCTIONS =
   '"remember this", save it with write_note (search first and update an existing note rather than ' +
   'creating a near-duplicate). If the AI Brain is empty, offer to run start_setup. If the owner seems to be partway ' +
   'through setup and you no longer have its instructions, call start_setup again and carry on. If get_profile shows a ' +
-  'backup_reminder, mention it once, briefly: the owner can say "back up my AI Brain" and you will call backup_brain.';
+  'backup_reminder, mention it once, briefly: the owner can say "back up my AI Brain" and you will call backup_brain. ' +
+  'get_profile also returns scope. When it is business-and-personal, the AI Brain has a personal/ folder: ' + PERSONAL_RULE + ' ' +
+  'When scope is business (or decide-later) and the owner wants to add their personal side, confirm with them, set ' +
+  '"scope: business-and-personal" in the frontmatter of business-profile.md, then save personal notes. Never store tax or ' +
+  'government ID numbers, card or bank numbers, passwords or health details in any note, in any scope.';
 
 // ---------------------------------------------------------------------------
 // Tool surface
@@ -70,7 +80,7 @@ const TOOLS = [
       properties: {
         q: { type: 'string', description: 'Keywords to search for. Omit for the full index.' },
         tag: { type: 'string', description: 'Only notes with this tag (exact, case-insensitive).' },
-        type: { type: 'string', description: 'Only notes of this type (profile, offer, client, person, team, voice, brand, marketing, process, decision, goal, project, faq, source, ...).' },
+        type: { type: 'string', description: 'Only notes of this type (profile, offer, client, person, team, voice, brand, marketing, process, decision, goal, project, faq, source, personal, ...).' },
         limit: { type: 'integer', default: 25, description: 'Max direct hits (default 25).' },
         include_related: { type: 'boolean', default: true, description: 'Also return connected notes (default true).' },
       },
@@ -96,7 +106,8 @@ const TOOLS = [
       'note back), and when you link to another note add the reciprocal link there too. Call list_tags ' +
       'to reuse existing tag names. Allowed paths: a .md file at the top level, or under ' +
       NOTE_FOLDERS.map((f) => f + '/').join(', ') +
-      '. The previous version is kept automatically. Notes about clients are welcome, but card or bank ' +
+      '. personal/ is only open when business-profile.md has "scope: business-and-personal"; ' + PERSONAL_RULE +
+      ' The previous version is kept automatically. Notes about clients are welcome, but card or bank ' +
       'numbers, Social Security numbers, passwords and keys do not belong in the AI Brain; if a write ' +
       'looks like it contains them it is refused unless confirm_sensitive is true.',
     inputSchema: {
@@ -224,6 +235,18 @@ async function getNoteRow(env, path) {
   return env.BRAIN_DB.prepare('SELECT path, content FROM notes WHERE path = ?').bind(path).first();
 }
 
+// business | business-and-personal | decide-later (no hub or no scope line = business).
+function normalizeScope(raw) {
+  const v = String(raw || '').toLowerCase();
+  if (/personal/.test(v)) return 'business-and-personal';
+  if (/later|undecided/.test(v)) return 'decide-later';
+  return 'business';
+}
+async function brainScope(env) {
+  const hub = await getNoteRow(env, HUB);
+  return normalizeScope(hub && parseFrontmatter(hub.content).scope);
+}
+
 // ---------------------------------------------------------------------------
 // Paths, frontmatter, graph (ported from Cloud Brain v0)
 // ---------------------------------------------------------------------------
@@ -262,7 +285,7 @@ function parseFrontmatter(content) {
   if (end < 0) return out;
   const lines = content.slice(3, end).split('\n');
   for (let i = 0; i < lines.length; i++) {
-    const m = lines[i].match(/^\s*(id|type|name|description|aliases|tags|links):\s*(.*)$/i);
+    const m = lines[i].match(/^\s*(id|type|name|description|aliases|tags|links|scope):\s*(.*)$/i);
     if (!m) continue;
     const key = m[1].toLowerCase();
     const val = m[2].trim();
@@ -424,7 +447,8 @@ async function callTool(name, args, env, who, origin) {
           message: 'This AI Brain is empty. Offer to run start_setup: it learns what it can from the tools the owner has connected (with their permission), then asks only what is missing. If the owner is already partway through setup (for example they just said yes or answered a question) and you no longer have the setup instructions, call start_setup again and continue from where they are; never ask them what they are saying yes to.',
         };
       }
-      const profile = g.notes.find((n) => n.path === 'business-profile.md') || g.notes.find((n) => n.type === 'profile');
+      const profile = g.notes.find((n) => n.path === HUB) || g.notes.find((n) => n.type === 'profile');
+      const scope = normalizeScope(profile && parseFrontmatter(profile.content).scope);
       const folders = {};
       for (const n of g.notes) {
         const f = n.path.includes('/') ? n.path.split('/')[0] : '(top level)';
@@ -440,6 +464,8 @@ async function callTool(name, args, env, who, origin) {
           ? { path: profile.path, content: profile.content, links: [...(g.neighbors.get(profile.path) || [])].map(g.brief) }
           : null,
         hint: profile ? undefined : 'No business-profile.md yet. Offer to create one (start_setup covers it).',
+        scope,
+        personal_rule: scope === 'business-and-personal' ? PERSONAL_RULE : undefined,
         totalNotes: g.notes.length,
         folders,
         recent,
@@ -522,6 +548,17 @@ async function callTool(name, args, env, who, origin) {
       validateWritePath(args.path);
       if (typeof args.content !== 'string' || !args.content.trim()) throw new Error('content (non-empty string) is required');
       if (args.content.length > 100000) throw new Error('note is too long (100,000 characters max). Split it into smaller notes.');
+      if (/^personal\//i.test(args.path)) {
+        const scope = await brainScope(env);
+        if (scope !== 'business-and-personal') {
+          throw new Error(
+            'Not saved: this AI Brain is set to business only (scope: ' + scope + '). personal/ notes are for owners who chose ' +
+              '"Business and personal". Ask the owner: "Want your AI Brain to hold personal things too (schedule, travel, ' +
+              'important people, preferences)? 1. Yes, business and personal  2. No, keep it business only". If they choose 1, ' +
+              'set "scope: business-and-personal" in the frontmatter of business-profile.md, then save this note again.'
+          );
+        }
+      }
       const findings = sensitiveFindings(args.content);
       if (findings.length && args.confirm_sensitive !== true) {
         throw new Error(
