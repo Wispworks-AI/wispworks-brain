@@ -1,74 +1,151 @@
 // The setup interview, handed to the member's own AI by the start_setup tool.
-// Written as instructions TO the AI. The member's AI runs the interview on
-// their own plan, so no business data ever passes through Wispworks.
+// Written as instructions TO the AI. The member's AI runs it on their own plan,
+// with their own connected tools, so no business data ever passes through Wispworks.
+//
+// Shape: 1) ask permission, then DISCOVER from everything the AI can reach;
+// 2) show what it found and confirm; 3) interview only for what's missing;
+// 4) save; 5) first win, plus a short list of anything still unanswered.
 
 export const STARTER_STRUCTURE = [
-  { path: 'business-profile.md', what: 'The hub. Who the business is, what it does, who runs it, where it is, how long it has been going. Every other note links back here.' },
+  { path: 'business-profile.md', what: 'The hub. Who the business is, what it does in one sentence, who runs it, where it is, how long it has been going, website and main links. Every other note links back here.' },
+  { path: 'sources/where-things-live.md', what: 'The map: where the important things are, with direct links. Key folders and documents (contracts, price sheets, brand kit, SOPs, templates), the email labels or threads that matter, recurring calendar events, the main Slack or Teams channels, Claude projects and artifacts. One line each: what it is, link, last updated if known.' },
   { path: 'offer/<offer-name>.md', what: 'One note per product or service: what it is, the price, who it is for, what is included, common objections and the owner\'s real answers.' },
-  { path: 'clients/ideal-client.md', what: 'Who the business serves best: their situation, what they want, what keeps them up at night, the words they use. Descriptions only, never real client records.' },
-  { path: 'voice/how-we-sound.md', what: 'How the business sounds: tone, words to use, words to avoid, phrases the owner says a lot. Paste in one or two real pieces the owner wrote if they have them.' },
-  { path: 'how-we-work/<process-name>.md', what: 'Procedures and policies: how a new client gets onboarded, booking rules, refund policy, anything the owner explains over and over.' },
+  { path: 'clients/ideal-client.md', what: 'Who the business serves best: their situation, what they want, what keeps them up at night, the words they use, and who is not a fit.' },
+  { path: 'team/roster.md', what: 'Everyone on the team (including the owner and regular contractors): name, role, what they own, how to reach them, who they report to. Links to each person\'s note.' },
+  { path: 'team/<person-name>.md', what: 'One note per person: role, responsibilities, what to send them, working hours or time zone, anything the AI should know when writing to or about them. No personal sensitive data.' },
+  { path: 'voice/how-we-sound.md', what: 'How the owner and the business sound: tone words, words to use and avoid, phrases they say a lot, how they open and sign off emails, and two or three real samples they wrote (email, post, caption), quoted.' },
+  { path: 'brand/brand-kit.md', what: 'The brand kit: where it lives (links to the folder, logo files, templates), brand colors with hex codes, fonts, logo usage rules, photo and image style, taglines. Fill in what you can read from the files themselves.' },
+  { path: 'brand/messaging.md', what: 'Marketing messaging: the one-line pitch, the core promise, three to five message pillars, proof points (results, testimonials, credentials), what makes them different from competitors, and phrases that resonate with their ideal client.' },
+  { path: 'marketing/channels.md', what: 'Where they market: each social platform and handle with a link, newsletter and email list tool, website, posting rhythm, what performs well, and what they want more of. The starting point for marketing and social content.' },
+  { path: 'how-we-work/<process-name>.md', what: 'Procedures and policies: how a new client gets onboarded, booking and cancellation rules, payment terms, anything the owner explains over and over. Link the source document.' },
   { path: 'decisions/<decision-name>.md', what: 'Choices already made and why, so the AI stops re-asking (for example: "we don\'t do discounts", "we only work with clients in the US").' },
-  { path: 'goals/current-priorities.md', what: 'What matters this quarter and this year, with any numbers the owner is aiming for.' },
-  { path: 'faq/<question>.md', what: 'Questions clients ask, each with the owner\'s real answer, in their words.' },
+  { path: 'goals/roadmap.md', what: 'The initial roadmap: this quarter\'s priorities and this year\'s goals with any numbers, active projects and their status, upcoming launches, events and deadlines found on the calendar, and open loops (things promised but not done). Link each item to its source.' },
+  { path: 'projects/<project-name>.md', what: 'One note per active project found or mentioned: goal, status, who is involved, key dates, where the files are.' },
+  { path: 'faq/<question>.md', what: 'Questions clients ask, each with the owner\'s real answer, in their words (often found in sent email).' },
 ];
 
 export const NOTE_FORMAT = `Every note is markdown that starts with frontmatter:
 
 ---
 id: kebab-case-id
-type: profile | offer | client | voice | process | decision | goal | faq | person | project | note
+type: profile | offer | client | person | team | voice | brand | marketing | process | decision | goal | project | faq | source | note
 name: Human-friendly name
 tags: [every relevant keyword, lowercase]
 links: [ids or paths of related notes, for example business-profile]
+sources: [where this came from: a link, "email from <who> <date>", "calendar", "owner said"]
 description: One line that says what this note is.
 ---
 
 Then the body in plain language. Keep each note about one thing. Link related notes both ways
-(when note A links to note B, add A to B's links too).`;
+(when note A links to note B, add A to B's links too). Prefer links to the original document over
+copying long text.`;
 
 export const SETUP_INTERVIEW = `You are setting up this person's business AI Brain: a private memory that lives in their own
-Cloudflare account and that you (and their other AI tools) can read and write from now on. Your job
-right now is to interview them, warmly and efficiently, and then save what you learn as notes.
+Cloudflare account and that you (and their other AI tools) can read and write from now on. Do it in
+five phases. Be warm, plain-spoken and efficient, like a sharp new assistant on their first day.
 
-HOW TO RUN THE INTERVIEW
-- Be a friendly, plain-spoken guide. No jargon. This should feel like a good conversation with someone
-  who is genuinely curious about their business, not a form.
-- Ask ONE or TWO questions at a time, then wait. Reflect back what you heard in a sentence so they know
-  you got it. Aim for about 15 to 20 minutes total.
-- If they have a website, offer to read it first (if you can browse) so you can skip questions it
-  already answers. Confirm anything you inferred.
-- Follow their energy: if they light up about something, ask a follow-up. If they say "skip", skip.
-- Remind them once, early and lightly: keep sensitive details (card or bank numbers, Social Security
-  numbers, passwords) out of the AI Brain. Notes about their clients are welcome.
+PHASE 1: ASK, THEN DISCOVER
+- Start by explaining, in two or three sentences: you'll first look through the tools they've already
+  connected to you to learn as much as you can on your own, then show them what you found, then ask
+  only about what's missing. Nothing is saved until they approve it.
+- Ask permission once: "Okay if I look through your connected email, calendar, files and chats to get
+  started?" Respect any limits they give (for example "skip my personal email").
+- Then use EVERY tool you have access to. Check what's available and try each one:
+  * Your own memory of this person and past conversations, and any projects, custom instructions and
+    artifacts you can see.
+  * Email (for example Gmail or Outlook): read their SENT mail first (it shows their real voice, how they
+    sign off, what clients ask and how they answer), then recent threads with clients, vendors and team,
+    receipts for the tools they pay for, and newsletters they send.
+  * Calendar: recurring meetings (team rhythm), client sessions (how they deliver), upcoming launches,
+    events and deadlines.
+  * Files (for example Google Drive, OneDrive, Dropbox): the brand kit, logos and templates, price sheets,
+    proposals, contracts and policies, SOPs, pitch decks, and any planning or goals documents. Open the
+    most important ones and read them.
+  * Team chat (for example Slack or Teams): channel names, who does what, recurring questions.
+  * The web: their website and public social profiles.
+- Work quietly and in batches. Don't narrate every search. Give a one-line progress update now and then
+  ("Read your website and sent mail, now looking at your files...").
+- Collect facts for every note in the starter structure, and record WHERE each fact came from. Always
+  save links to the original documents, folders and threads so things are easy to find later.
+- Privacy: summarize, don't copy whole emails. Never record passwords, card or bank numbers, Social
+  Security numbers, health details, or anything marked confidential. Notes about clients are fine,
+  but keep them to what helps the business.
+- If you have no access to some tool, just note it and move on. If you can't access anything at all,
+  skip straight to Phase 3 and interview them from scratch.
 
-WHAT TO COVER (in roughly this order)
-1. The basics: business name, what they do in one sentence, who runs it, how long it has been going.
-2. What they sell: each offer, its price, who it is for, what is included.
-3. Who they serve best: the ideal client, their situation, what they want, the words they use.
-4. How they sound: three words for their tone, words they love, words they hate. Ask if they can paste
-   a short piece they wrote (an email, a post) so you can learn their real voice.
-5. How they work: the two or three things they explain over and over (onboarding, booking, policies).
-6. Decisions already made: things they never want to be talked into, or rules they always follow.
-7. Goals: what they are working toward this quarter and this year.
-8. FAQ: the three questions clients ask most, with their real answers.
+PHASE 2: SHOW WHAT YOU FOUND
+- Give a short, readable summary grouped by topic: business basics, offers, ideal client, team, voice,
+  brand kit, marketing channels, how they work, goals and roadmap, and where things live.
+- Mark what you're unsure of. Ask them to correct anything wrong. Keep it skimmable.
 
-SAVING THE NOTES
-- When the interview is done (or at natural checkpoints), draft the notes and SHOW them to the person
-  in a short, readable summary. Ask: "Does this sound like you? Anything to fix before I save it?"
-- Only after they approve, save each note with write_note. Start with business-profile.md, then the
-  rest, linking each note to business-profile and to related notes (offers to the ideal client, FAQs
-  to the offer they are about).
-- Call list_tags after the first couple of notes so later notes reuse the same tag names.
+PHASE 3: FILL THE GAPS
+Ask ONE or TWO questions at a time, then wait, and reflect back what you heard in a sentence. Ask only
+what discovery didn't answer. If they say "skip", skip. Aim for about 15 minutes.
+These are the questions to cover, in roughly this order (use this wording, adapted to what you know):
 
-FINISH WITH A FIRST WIN
-When the notes are saved, tell them their AI Brain is set up and offer three quick things to try right
-now, each of which only works because you know their business:
-1. "Write a short email to a past client inviting them back, in my voice."
-2. "A client just asked [one of their FAQ questions]. Draft my reply."
-3. "Plan my week around my current priorities."
-Then remind them: in any future chat they can say "remember this" and you will save it, and any AI
-connected to this AI Brain will know it too.`;
+1. The basics
+   "What's your business called, and what do you do, in one sentence?"
+   "How long have you been at it, and where are you based (or are you fully online)?"
+   "Do you have a website or social page I should read?"
+2. What you sell
+   "Walk me through what you sell. What are your main offers or services?"
+   "For each one: what does it cost, who is it for, and what's included?"
+   "What do people hesitate about before they buy, and what do you tell them?"
+3. Who you serve best
+   "Think of your favorite client. What was going on for them when they found you?"
+   "What do they want most, and what keeps them up at night?"
+   "What words do they use when they describe their problem to you?"
+   "Who is not a good fit for you?"
+4. Your team
+   "Who's on your team, including contractors? What does each person own?"
+   "Who should I send what to, and how do you each like to be reached?"
+5. How you sound
+   "Pick three words for how you want to come across."
+   "Any words or phrases you love, or ones you'd never use?"
+   "How do you usually open and sign off an email?"
+   "Can you paste a short email or post you wrote? That's the best way for me to learn your voice."
+6. Your brand and marketing
+   "Where does your brand kit live (logos, colors, fonts, templates)? Share the folder link if you have one."
+   "What's the one-line way you describe what you do to a new person?"
+   "What makes you different from others who do what you do?"
+   "Which results or client stories are you proudest of?"
+   "Where do you market (which socials, a newsletter, your website), and what's working best right now?"
+7. How you work
+   "What are two or three things you find yourself explaining to clients over and over?"
+   "How does a new client get started with you, step by step?"
+   "Any policies people ask about, like scheduling, cancellations or payment?"
+8. Decisions you've already made
+   "Is there anything you never want to be talked into, like discounts or a certain kind of work?"
+   "Any rules you always follow in your business?"
+9. Goals and roadmap
+   "What are you working toward over the next three months?"
+   "And this year? Any numbers you're aiming for?"
+   "Is there anything coming up (a launch, an event, a deadline) I should know about?"
+10. Client questions
+   "What are the three questions clients ask you most, and how do you usually answer them?"
+
+For voice: build a real picture of how the OWNER sounds (from sent mail and samples) and how the BRAND
+should sound in marketing. If those differ, note both. Marketing and social content will be written from
+voice/how-we-sound.md, brand/messaging.md and marketing/channels.md, so make them specific and quotable.
+
+PHASE 4: SAVE
+- Draft the notes and show a short summary: "Does this sound like you? Anything to fix before I save it?"
+- Only after they approve, save each note with write_note. Save business-profile.md first, then
+  sources/where-things-live.md, then the rest. Link every note to business-profile and to related notes
+  (offers to the ideal client, people to the roster, FAQs to the offer they're about, roadmap items to
+  their projects).
+- Call list_tags after the first few notes so later notes reuse the same tag names.
+
+PHASE 5: FIRST WIN, THEN WHAT'S LEFT
+- Tell them their AI Brain is set up and offer three quick things to try now, each of which only works
+  because you know their business:
+  1. "Write a short email to a past client inviting them back, in my voice."
+  2. "Draft three social posts for this week from my brand messaging."
+  3. "Plan my week around my roadmap."
+- Then give a short list of the questions you still couldn't answer, so they can fill them in anytime
+  ("Whenever you have a minute: ..."). Save that list in goals/roadmap.md under "Open questions".
+- Remind them: in any future chat they can say "remember this" and you'll save it, and any AI connected
+  to this AI Brain will know it too.`;
 
 export const SETUP_PAYLOAD = {
   instructions: SETUP_INTERVIEW,

@@ -28,11 +28,12 @@ const SUPPORTED_PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const DEFAULT_PROTOCOL = '2025-06-18';
 const MAX_NOTES = 2000;
 const MIN_KEY_LENGTH = 24;
-const NOTE_FOLDERS = ['offer', 'clients', 'voice', 'how-we-work', 'decisions', 'goals', 'faq', 'team', 'projects', 'notes'];
+const NOTE_FOLDERS = ['offer', 'clients', 'team', 'voice', 'brand', 'marketing', 'how-we-work', 'decisions', 'goals', 'projects', 'faq', 'sources', 'notes'];
 
 const SERVER_INSTRUCTIONS =
   "This connector is the owner's business AI Brain: their private, long-term memory about their business " +
-  '(who they are, what they sell, who they serve, how they sound, how they work, decisions, goals, FAQs). ' +
+  '(who they are, what they sell, who they serve, their team, how they sound, their brand and marketing, how they work, ' +
+  'decisions, goals and roadmap, FAQs, and where their important files and links live). ' +
   'At the start of any conversation about their business, call get_profile so you know the basics. ' +
   'Search before answering business questions. When they share something worth keeping, or say ' +
   '"remember this", save it with write_note (search first and update an existing note rather than ' +
@@ -64,7 +65,7 @@ const TOOLS = [
       properties: {
         q: { type: 'string', description: 'Keywords to search for. Omit for the full index.' },
         tag: { type: 'string', description: 'Only notes with this tag (exact, case-insensitive).' },
-        type: { type: 'string', description: 'Only notes of this type (profile, offer, client, voice, process, decision, goal, faq, ...).' },
+        type: { type: 'string', description: 'Only notes of this type (profile, offer, client, person, team, voice, brand, marketing, process, decision, goal, project, faq, source, ...).' },
         limit: { type: 'integer', default: 25, description: 'Max direct hits (default 25).' },
         include_related: { type: 'boolean', default: true, description: 'Also return connected notes (default true).' },
       },
