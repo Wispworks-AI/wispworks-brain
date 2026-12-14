@@ -588,6 +588,14 @@ async function callTool(name, args, env, who, origin) {
       const existing = await getNoteRow(env, args.path);
       if (!existing) throw new Error(`note not found: ${args.path}`);
       const ts = nowIso();
+      if (args.path === SETUP_PROGRESS) {
+        // The setup scratch note leaves no history behind.
+        await env.BRAIN_DB.batch([
+          env.BRAIN_DB.prepare('DELETE FROM notes WHERE path = ?').bind(args.path),
+          env.BRAIN_DB.prepare('DELETE FROM note_versions WHERE path = ?').bind(args.path),
+        ]);
+        return { ok: true, deleted: args.path, history: 'cleared (setup scratch note)' };
+      }
       await env.BRAIN_DB.batch([
         env.BRAIN_DB.prepare('INSERT INTO note_versions (path, content, action, saved_at, saved_by) VALUES (?, ?, ?, ?, ?)').bind(
           args.path,
