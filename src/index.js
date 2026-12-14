@@ -28,6 +28,8 @@ const SUPPORTED_PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const DEFAULT_PROTOCOL = '2025-06-18';
 const MAX_NOTES = 2000;
 const MIN_KEY_LENGTH = 24;
+// Setup keeps its place here so it survives apps that lose the conversation (for example Gemini).
+const SETUP_PROGRESS = 'notes/setup-progress.md';
 const NOTE_FOLDERS = ['offer', 'clients', 'team', 'voice', 'brand', 'marketing', 'how-we-work', 'decisions', 'goals', 'projects', 'faq', 'sources', 'notes'];
 
 const SERVER_INSTRUCTIONS =
@@ -402,6 +404,17 @@ async function callTool(name, args, env, who, origin) {
   switch (name) {
     case 'get_profile': {
       const g = await buildGraph(env);
+      const progress = g.notes.find((n) => n.path === SETUP_PROGRESS);
+      if (progress) {
+        return {
+          setup_in_progress: true,
+          progress: progress.content,
+          instruction:
+            'Setup is already in progress. Do NOT start over and do NOT ask what they are replying to. Call start_setup for the full instructions, ' +
+            'then continue from the "Next step" in this progress note, treating the owner\'s latest message as their answer to it.',
+          totalNotes: g.notes.length,
+        };
+      }
       if (!g.notes.length) {
         return {
           empty: true,
@@ -634,9 +647,11 @@ async function callTool(name, args, env, who, origin) {
 
     case 'start_setup': {
       const { results } = await env.BRAIN_DB.prepare('SELECT path FROM notes ORDER BY path LIMIT 200').all();
-      const existing = (results || []).map((r) => r.path);
+      const existing = (results || []).map((r) => r.path).filter((p) => p !== SETUP_PROGRESS);
+      const prog = await env.BRAIN_DB.prepare('SELECT content FROM notes WHERE path = ?').bind(SETUP_PROGRESS).first();
       return {
         ...SETUP_PAYLOAD,
+        ...(prog ? { resume_from: { progress_note: SETUP_PROGRESS, content: prog.content, note: 'Setup is in progress: continue from its Next step. Treat the owner\'s latest message as the answer to that step.' } } : {}),
         current_state: existing.length
           ? { notes_already_saved: existing.length, paths: existing, note: 'The AI Brain already has notes. Offer to review and fill gaps rather than starting over.' }
           : { notes_already_saved: 0, note: 'Fresh AI Brain. Start the interview from the beginning.' },
