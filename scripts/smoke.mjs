@@ -73,7 +73,7 @@ const notePath3 = `notes/smoke-third-${stamp}.md`;
 await tool('write_note', { path: notePath3, content: `---\nid: smoke-third-${stamp}\ntype: note\nname: Third\ntags: [smoke]\n---\nThird note.` });
 const p1 = await tool('get_profile');
 const freshBrain = !p1.data.last_backup_at;
-check('get_profile nudges a backup when none is recent', !freshBrain || /back up my brain/.test(p1.data.backup_reminder || ''), p1.data.backup_reminder || 'recent backup exists');
+check('get_profile nudges a backup when none is recent', !freshBrain || /back up my (AI )?brain/i.test(p1.data.backup_reminder || ''), p1.data.backup_reminder || 'recent backup exists');
 const bk = await tool('backup_brain');
 check('backup_brain returns a download link', !bk.isError && /\/export\//.test(bk.data.download_link || ''), bk.data && bk.data.notes + ' notes');
 const zipRes0 = await fetch(bk.data.download_link);
@@ -116,6 +116,15 @@ check('get_profile reports scope', !gp.isError && gp.data.scope === 'business-an
 await tool('delete_note', { path: personalPath });
 if (hubOriginal) await tool('write_note', { path: 'business-profile.md', content: hubOriginal, confirm_sensitive: true });
 else await tool('delete_note', { path: 'business-profile.md' });
+
+// AI Ground Rules note: get_profile hands it to the connected AI with an instruction to follow it.
+const rulesBefore = await tool('read_note', { path: 'ai-ground-rules.md' });
+const rulesOriginal = !rulesBefore.isError && rulesBefore.data ? rulesBefore.data.content : null;
+await tool('write_note', { path: 'ai-ground-rules.md', content: `---\nid: ai-ground-rules\ntype: ground-rules\nname: AI Ground Rules\ntags: [ai-personality, smoke]\n---\nYour name is Smokey. Never invent facts.` });
+const gr = await tool('get_profile');
+check('get_profile returns the AI Ground Rules note', !gr.isError && gr.data.ground_rules && /Smokey/.test(gr.data.ground_rules.content) && /Follow them/.test(gr.data.ground_rules.instruction));
+if (rulesOriginal) await tool('write_note', { path: 'ai-ground-rules.md', content: rulesOriginal, confirm_sensitive: true });
+else await tool('delete_note', { path: 'ai-ground-rules.md' });
 
 const tags = await tool('list_tags');
 check('list_tags includes smoke', !tags.isError && tags.data.tags.some((t) => t.tag === 'smoke'));

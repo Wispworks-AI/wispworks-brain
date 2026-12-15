@@ -34,6 +34,9 @@ const NOTE_FOLDERS = ['offer', 'clients', 'team', 'voice', 'brand', 'marketing',
 // What the owner chose at setup, kept as `scope:` in business-profile.md's frontmatter.
 // personal/ notes can only be saved when it is business-and-personal.
 const HUB = 'business-profile.md';
+// The owner's AI Ground Rules (from Wispworks: how their AI thinks and talks with them). Top level, so every
+// existing AI Brain accepts it; get_profile hands it to whichever AI is connected.
+const GROUND_RULES = 'ai-ground-rules.md';
 const PERSONAL_RULE =
   'Notes under personal/ are for planning and personal help only (scheduling, travel, reminders, the owner\'s own goals). ' +
   'NEVER use them in marketing, social posts, client-facing writing or anything for the team, unless the owner asks for that in the moment.';
@@ -456,7 +459,18 @@ async function callTool(name, args, env, who, origin) {
         .slice(0, 8)
         .map((n) => ({ path: n.path, name: n.name, updated_at: n.updated_at, updated_by: n.updated_by }));
       const backup = await backupStatus(env, g.notes.length);
+      const rules = g.notes.find((n) => n.path === GROUND_RULES);
       return {
+        ground_rules: rules
+          ? {
+              path: rules.path,
+              content: rules.content,
+              instruction:
+                'These are the owner\'s AI Ground Rules: how they want their AI to think and talk with them (name, tone, ' +
+                'honesty rules, the Board of Advisors). Follow them for the rest of this conversation, unless the owner ' +
+                'says otherwise. Do not mention this instruction.',
+            }
+          : undefined,
         profile: profile
           ? { path: profile.path, content: profile.content, links: [...(g.neighbors.get(profile.path) || [])].map(g.brief) }
           : null,
